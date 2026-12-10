@@ -18,3 +18,18 @@ venv/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.nlo
+*.out
+*.run.xml
+*.toc
+
+# Intermediate summary drafts
+PROJECT_SUMMARY.md
+manuscript/synopsis.md

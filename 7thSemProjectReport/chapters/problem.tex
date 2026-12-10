@@ -1,0 +1,28 @@
+\section{Research Gap}
+
+Prior studies have tested four-cohort UCI classification and probability calibration \cite{ojeda2023,sweileh2026,manik2023} and compared class resampling with threshold moving on single-centre or non-UCI data \cite{vandengoorbergh2022,carriero2025,santos2009}. Among the studies we reviewed, we found none that compared training-only SMOTENC with unresampled training at the same development sensitivity target and evaluated errors and calibration separately in each of the four held-out UCI cohorts.
+
+\section{Problem Definition}
+
+Single-split SMOTE accuracy gains—such as the increase from 90.41\% to 98.63\% on 73 Cleveland test patients \cite{uddin2026}—do not show whether oversampling helps on unseen hospitals or beats threshold adjustment alone. Across the four processed UCI cohorts (920 records: Cleveland 303, Hungary 294, Switzerland 123, VA Long Beach 200 \cite{uci_heart}), holding one centre out creates distinct training balances. Equalizing classes to 1:1 synthesizes 123 disease-negative records when Cleveland is held out, 180 synthetic disease-negative records when Hungary is held out, 9 positive records when Switzerland is held out, and 0 records when VA Long Beach is held out. A leakage-free cross-centre benchmark on shared predictors and identical test patients is required to test whether SMOTENC improves detection or calibration over threshold tuning.
+
+\section{Aim and Objectives}
+
+\textbf{Aim:} To test, using a leakage-free Leave-One-Centre-Out benchmark across the four UCI Heart Disease cohorts, whether training-only 1:1 SMOTENC oversampling improves error counts or probability calibration over development-tuned threshold adjustment at matched sensitivity.
+
+\textbf{Objectives:}
+\begin{enumerate}
+    \item \textbf{Cohort Standardization:} Build a shared-feature table across the four UCI cohorts (920 records, 10 clinical predictors excluding \texttt{ca}, \texttt{thal}, and \texttt{chol}) with clear rules for missing tokens, invalid \texttt{trestbps} $\le 0$, and the 2 within-cohort duplicate rows.
+    \item \textbf{Leakage-Free Cross-Centre Pipeline:} Write CPU-compatible Python scripts where imputation, 1:1 SMOTENC, one-hot encoding, scaling, nested hyperparameter tuning, and threshold selection fit strictly on training folds.
+    \item \textbf{Controlled 2$\times$2 Comparison:} Test unresampled versus 1:1 SMOTENC training crossed with a fixed 0.50 cutoff versus a tuned 0.85-sensitivity cutoff on identical held-out patients for regularized logistic regression and a compact soft-voting ensemble.
+    \item \textbf{Site-Level Error and Calibration Reporting:} Report per-centre confusion counts (TP, FP, FN, TN), sensitivity and specificity (95\% Wilson intervals), paired error tests (exact McNemar's test), ROC AUC (95\% bootstrap intervals), Brier scores, and calibration plots, treating Switzerland ($n_{\mathrm{neg}} = 8$) as descriptive.
+\end{enumerate}
+
+\section{Research Questions}
+
+\begin{itemize}
+    \item \textbf{RQ1 (Detection vs.\ False Alarms):} When unresampled and 1:1 SMOTENC models target the same 0.85 out-of-fold development sensitivity, how do their false negatives and false positives differ at each held-out UCI centre?
+    \item \textbf{RQ2 (Threshold Transferability):} How closely does the 0.85 development sensitivity hold up on an unseen hospital compared with a fixed 0.50 cutoff?
+    \item \textbf{RQ3 (Probability Calibration):} How does training-only 1:1 SMOTENC change Brier scores and calibration curves across centres relative to the unresampled model?
+    \item \textbf{RQ4 (Fold-Specific Balancing Effect):} How do results differ across folds where 1:1 balancing adds synthetic disease-negative records (Cleveland, Hungary), synthetic positives (Switzerland), or zero rows (VA Long Beach)?
+\end{itemize}

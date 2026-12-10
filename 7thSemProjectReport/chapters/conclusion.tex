@@ -1,0 +1,54 @@
+\section{Summary of Completed Benchmark Results}
+
+All four LOCO folds ($n = 920$, plus a duplicate-exclusion check at $n = 918$) ran with fixed \texttt{random\_state = 42}. Table~\ref{tab:paired_results} compares \textbf{C2 (Baseline-Tuned)} and \textbf{C4 (SMOTENC-Tuned)} on identical test patients alongside overall accuracy, AUROC, and Brier scores from \texttt{metrics\_by\_centre.csv} and \texttt{paired\_errors.csv}.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of C2 (Baseline-Tuned) and C4 (SMOTENC-Tuned) across held-out UCI cohorts.}
+\label{tab:paired_results}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.28}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Cohort} & \textbf{$\tau$} & \textbf{Accuracy (\%)} & \textbf{FN} & \textbf{FP} & \textbf{McNemar} & \textbf{AUROC} & \textbf{Brier} \\
+ & & \textbf{(C2 / C4)} & \textbf{(C2 / C4)} & \textbf{(C2 / C4)} & \textbf{(C2 / C4)} & \textbf{$p$} & \textbf{(C2 / C4)} & \textbf{(C2 / C4)} \\
+\midrule
+LogReg & Cleveland     & 0.49 / 0.41 & 74.9 / 71.9 & 24 / 14 & 52 / 71 & 0.136 & 0.856 / 0.853 & 0.163 / 0.164 \\
+LogReg & Hungary       & 0.55 / 0.40 & 79.9 / 79.9 & 16 / 13 & 43 / 46 & 1.000 & 0.889 / 0.899 & 0.157 / 0.129 \\
+LogReg & Switzerland   & 0.42 / 0.43 & 76.4 / 76.4 & 26 / 26 &  3 /  3 & 1.000 & 0.747 / 0.745 & 0.201 / 0.198 \\
+LogReg & VA Long Beach & 0.42 / 0.42 & 75.5 / 75.5 & 16 / 16 & 33 / 33 & 1.000 & 0.747 / 0.747 & 0.167 / 0.167 \\
+\midrule
+Voting & Cleveland     & 0.52 / 0.45 & 73.9 / 70.6 & 24 / 19 & 55 / 70 & 0.052 & 0.857 / 0.839 & 0.167 / 0.172 \\
+Voting & Hungary       & 0.57 / 0.44 & 80.6 / 80.6 & 12 / 12 & 45 / 45 & 1.000 & 0.889 / 0.899 & 0.165 / 0.138 \\
+Voting & Switzerland   & 0.44 / 0.45 & 75.6 / 75.6 & 27 / 27 &  3 /  3 & 1.000 & 0.767 / 0.763 & 0.186 / 0.185 \\
+Voting & VA Long Beach & 0.44 / 0.44 & 75.5 / 75.5 & 17 / 17 & 32 / 32 & 1.000 & 0.725 / 0.725 & 0.172 / 0.172 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Figures~\ref{fig:calib_logreg} and~\ref{fig:roc_logreg} show per-centre calibration and ROC curves for logistic regression across the four unseen cohorts.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{images/calibration_logreg.png}
+\caption{Probability calibration curves across the four held-out centres (Logistic Regression).}
+\label{fig:calib_logreg}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{images/roc_logreg.png}
+\caption{ROC curves across the four held-out centres (Logistic Regression).}
+\label{fig:roc_logreg}
+\end{figure}
+
+\section{Conclusions and Future Work}
+
+\begin{enumerate}
+    \item \textbf{Error trade-offs and SMOTENC comparison:} Compared with threshold tuning alone (C2), 1:1 SMOTENC (C4) yielded the same overall accuracy in three cohorts (Hungary 79.9\%/80.6\%, Switzerland 76.4\%/75.6\%, and VA Long Beach 75.5\%) and lower accuracy in Cleveland for both classifiers (74.9\% vs.\ 71.9\% for logistic regression; 73.9\% vs.\ 70.6\% for voting). In Cleveland, logistic regression detected 10 additional disease cases (FN 24 vs.\ 14) while producing 19 additional false positives (FP 52 vs.\ 71); voting detected 5 additional cases (FN 24 vs.\ 19) with 15 additional false positives (FP 55 vs.\ 70). Exact McNemar tests showed no statistically significant paired difference across all eight comparisons ($p = 0.136$ for Cleveland logistic regression, $p = 0.052$ for Cleveland voting, and $p = 1.000$ in the remaining six pairs). In VA Long Beach, equal development counts (360/360) added zero synthetic rows and yielded identical predictions.
+    \item \textbf{Site shift and threshold transferability:} Even after hitting 85.3\%--86.0\% sensitivity in development folds, achieved sensitivity fell to 77.4\% (89/115) for logistic regression and 76.5\% (88/115) for voting in Switzerland under both C2 and C4, though tuning still outperformed fixed 0.50 cutoffs (68.7\%--70.4\%).
+    \item \textbf{Hungary probability metrics:} In Hungary (observed prevalence 36.1\%), SMOTENC lowered the Brier score (0.157 to 0.129 for logistic regression; 0.165 to 0.138 for voting) and moved mean predicted probability closer to the observed prevalence (0.518 to 0.449 for logistic regression; 0.536 to 0.482 for voting). The experiment does not isolate prevalence as the cause of this shift.
+    \item \textbf{Limitations and Future Work:} Excluding the 2 duplicate rows ($n = 918$) gave consistent paired error findings ($p \ge 0.065$). With only 8 disease-negative patients in Switzerland, its specificity and calibration curve remain descriptive. Future work will compile complete per-centre tables and discussion into a full research manuscript.
+\end{enumerate}

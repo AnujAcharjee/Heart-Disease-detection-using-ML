@@ -1,0 +1,36 @@
+\section{Review of Primary Studies}
+
+Five primary papers evaluate machine learning classifiers on tabular heart-disease cohorts and report within-study accuracy gains from ensemble or hybrid pipelines over simpler baselines \cite{mohan2019,bharti2021,islam2023,navita2025,uddin2026}. Differences in sample exclusions, predictor subsets, preprocessing placement, and validation splits prevent direct cross-paper ranking. Table~\ref{tab:lit_summary} summarizes their datasets, results, and main constraints.
+
+\begin{table}[H]
+\centering
+\caption{Summary of the five primary heart-disease classification studies.}
+\label{tab:lit_summary}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.5cm} @{}}
+\toprule
+\textbf{Study} & \textbf{Cohort \& Split} & \textbf{Within-Study Comparison} & \textbf{Main Constraint} \\
+\midrule
+Mohan et al. (2019) \cite{mohan2019} & Cleveland (297 complete of 303) & Random forest 86.1\% vs.\ HRFLM 88.4\% accuracy (Table 3) & Abstract lists 88.7\%; independent test denominator is unclear \\
+Bharti et al. (2021) \cite{bharti2021} & UCI data, preprocessing comparison & KNN 84.8\% vs.\ neural network 94.2\% accuracy (Table 3) & Sensitivity (82.3\%) and specificity (83.1\%) cannot both sit below 94.2\% on one binary test set \\
+Islam et al. (2023) \cite{islam2023} & 1,190 records (11 features), 80/20 split & XGBoost 89.79\% vs.\ 9-learner stack 91.06\% accuracy & Z-score outlier removal placed before split; RF alone had higher sensitivity (94.31\% vs.\ 93.50\%) \\
+Navita et al. (2025) \cite{navita2025} & 1,190 records (11 features), 70/30 split & Base stack 94.74\% vs.\ full pipeline 97.8\% accuracy & SMOTE--ENN and chi-square selection (5 features) changed together before split \\
+Uddin et al. (2026) \cite{uddin2026} & Cleveland (221 train / 73 test; 9 outliers dropped) & Voting ensemble 90.41\% vs.\ SMOTE 98.63\% (72/73; 4-fold mean 96.23\%) & Small single-hospital holdout; lacks external hospital validation \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Related External Validation and Calibration Precedents}
+
+Broader studies examine external transportability and imbalance correction separately. Ojeda et al. (2023) \cite{ojeda2023} trained on Cleveland ($n = 303$) and evaluated calibration on the other three UCI cohorts ($n = 617$). Sweileh and Owda (2026) \cite{sweileh2026} reported four-cohort held-out ensemble errors at a fixed 0.50 threshold. Manik (2023) \cite{manik2023} evaluated logistic regression and gradient boosting across all four held-out UCI cohorts ($n = 920$), reporting site-level AUROC, Brier scores, and calibration plots. Van den Goorbergh et al. (2022) \cite{vandengoorbergh2022} showed that threshold shifting produced a sensitivity--specificity trade-off similar to rebalancing in logistic regression without inflating predicted risks. Carriero et al. (2025) \cite{carriero2025} examined how imbalance corrections affect probability estimates across six learners, while Santos-Rodr{\'\i}guez et al. (2009) \cite{santos2009} compared oversampling and threshold moving using misclassification costs.
+
+\section{Consolidated Limitations}
+
+\begin{enumerate}
+    \item \textbf{Missing external hospital validation:} Small single-site holdouts (such as 73 Cleveland test rows \cite{uddin2026}) cannot show whether accuracy or thresholds transfer to new clinics \cite{mohan2019,uddin2026}.
+    \item \textbf{Pre-split leakage and bundled edits:} Running outlier filtering, feature selection, or SMOTE--ENN before train--test splitting—or changing features and balancing together—hides what drove a gain \cite{bharti2021,islam2023,navita2025,uddin2026}.
+    \item \textbf{Unreconciled metrics:} Several tables omit clear test denominators or list accuracy numbers inconsistent with their reported sensitivity and specificity \cite{mohan2019,bharti2021,islam2023,navita2025}.
+    \item \textbf{Cross-site missingness and prevalence shift:} Auditing the four raw UCI files (920 rows \cite{uci_heart}) showed that \texttt{ca} (95.9\%--99.0\% missing) and \texttt{thal} (42.3\%--90.5\% missing) are mostly absent outside Cleveland, \texttt{chol} is coded as 0 in all 123 Swiss rows and 49 of 200 VA rows, and positive prevalence jumps from 36.1\% in Hungary to 93.5\% in Switzerland (only 8 negative rows).
+\end{enumerate}

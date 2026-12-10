@@ -1,0 +1,12 @@
+\section{Background and Motivation}
+
+Detecting coronary artery disease from tabular clinical measurements is a common benchmark in medical machine learning. Several recent papers report over 97\% accuracy using stacked or voting ensembles paired with synthetic oversampling \cite{navita2025,uddin2026}. Yet accuracy on one retrospective train--test split does not tell us how well a model works at a different hospital. Patient mix, referral patterns, and disease prevalence vary from site to site, so a model that looks strong on one cohort can lose sensitivity or produce poorly calibrated probabilities elsewhere.
+
+\section{Resampling Versus Threshold Adjustment}
+
+Two standard ways to catch more positive cases are synthetic oversampling (SMOTE) and moving the decision threshold. Moving the threshold changes only the cutoff applied to predicted risk scores, leaving the fitted model and its probability estimates untouched. Synthetic oversampling alters the training class balance itself, which can push predicted risks upward or downward and harm calibration \cite{vandengoorbergh2022,carriero2025}. Testing both methods side by side on unseen hospital cohorts shows whether SMOTENC adds real diagnostic value beyond adjusting the cutoff.
+
+\section{Academic Scope}
+
+This project builds a CPU-only Python prototype on public retrospective records from the UCI Machine Learning Repository \cite{uci_heart}. It is strictly an academic benchmark, not a clinically validated diagnostic tool.
+

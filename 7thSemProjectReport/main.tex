@@ -1,0 +1,159 @@
+\documentclass[12pt]{report}
+\usepackage{setspace}
+\usepackage[utf8]{inputenc}
+\usepackage[titletoc]{appendix}
+\usepackage{graphicx}
+\usepackage{listings}
+\graphicspath{ {images/} }
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+% hyperlinks
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks,
+    citecolor=red,
+    filecolor=black,
+    linkcolor=black,
+    urlcolor=blue
+}
+% Page border (drawn on shipout background so TOC page numbers remain exact)
+\AddToHook{shipout/background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=0.5pt]
+      ([xshift=0.75cm,yshift=-0.75cm]current page.north west)
+      rectangle
+      ([xshift=-0.75cm,yshift=0.75cm]current page.south east);
+  \end{tikzpicture}%
+}
+% page layout including header and footer
+\usepackage{xcolor}
+\usepackage[a4paper,top=2cm, bottom=3.5cm, left=2.54cm, right=2.54cm]{geometry}
+\definecolor{myred}{HTML}{581000}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhead{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot{}
+\fancyfoot[R]{\thepage}
+\fancyfoot[L]{\textbf{Department of Computer Science and Engineering: 2023-2027 Batch}}
+\renewcommand{\footrulewidth}{3pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{myred}\leaders\hrule height \footrulewidth\hfill}}
+\usepackage{caption}
+\usepackage{subcaption}
+\setcounter{page}{1}
+\setcounter{chapter}{0}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot{}
+  \fancyfoot[R]{\thepage}
+  \fancyfoot[L]{\textbf{Department of Computer Science and Engineering: 2023-2027 Batch}}
+  \renewcommand{\footrulewidth}{3pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{myred}\leaders\hrule height \footrulewidth\hfill}}
+}
+% table format
+\usepackage{array}
+\newcolumntype{Y}{>{\centering\arraybackslash}m{4.4cm}}
+\newcolumntype{X}{>{\centering\arraybackslash}m{7cm}}
+\newcolumntype{P}{>{\centering\arraybackslash}m{2.5cm}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}m{8cm}}
+\newcolumntype{M}{>{\raggedright\arraybackslash}m{3.7cm}}
+% references
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
+\title{Oversampling Versus Threshold Adjustment for Coronary Artery Disease Detection Across Four UCI Cohorts}
+\author{Anuj Acharjee, Uday Kant, Shivang Majumdar, Suvamoy Samanta}
+\date{December 2026}
+\usepackage{nomencl}
+\makenomenclature
+
+% Hide subsections from TOC
+\setcounter{tocdepth}{0}
+
+% Exact-page chapter macro (guarantees TOC page matches printed page)
+\makeatletter
+\newcommand{\numberedchapter}[2]{%
+  \clearpage
+  \thispagestyle{plain}%
+  \setcounter{chapter}{#1}%
+  \setcounter{section}{0}%
+  \setcounter{table}{0}%
+  \setcounter{figure}{0}%
+  \global\@topnum\z@
+  \@afterindentfalse
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\protect\numberline{#1}#2}%
+  \@makeschapterhead{#1\quad #2}%
+  \@afterheading
+}
+\newcommand{\unnumberedchapter}[1]{%
+  \clearpage
+  \thispagestyle{plain}%
+  \global\@topnum\z@
+  \@afterindentfalse
+  \phantomsection
+  \addcontentsline{toc}{chapter}{#1}%
+  \@makeschapterhead{#1}%
+  \@afterheading
+}
+\makeatother
+
+\begin{document}
+% Lock citation numbering [1]-[12] in exact reference order
+\nocite{mohan2019,bharti2021,islam2023,navita2025,uddin2026,uci_heart,ojeda2023,sweileh2026,vandengoorbergh2022,carriero2025,santos2009,manik2023}
+% page no. roman
+\renewcommand{\thepage}{\roman{page}}
+\input{chapters/title1}
+\input{chapters/title2}
+\setstretch{1.5}
+
+% Declaration, Certificate, Abstract with roman numerals
+\setcounter{page}{1}
+\addtocontents{toc}{\protect\contentsline{chapter}{Declaration}{i}{}\par}
+\input{chapters/declaration}
+
+\clearpage
+\addtocontents{toc}{\protect\contentsline{chapter}{Certificate}{ii}{}\par}
+\input{chapters/certificate}
+
+\clearpage
+\addtocontents{toc}{\protect\contentsline{chapter}{Abstract}{iii}{}\par}
+\input{chapters/abstract}
+
+\clearpage
+\setlength{\parskip}{0pt}
+\tableofcontents
+
+%%%%%%%%%%%%
+% Chapters
+\clearpage
+\setcounter{page}{1}
+\setcounter{chapter}{0}
+\renewcommand{\thepage}{\arabic{page}}
+\setlength{\parskip}{1em}
+
+\numberedchapter{1}{Introduction}\label{cha:introduction}
+\input{chapters/introduction}
+
+\numberedchapter{2}{Literature Survey}\label{cha:litreivew}\label{chap:lit}
+\input{chapters/literature}
+
+\numberedchapter{3}{Problem Definition and Objective}\label{cha:problem}
+\input{chapters/problem}
+
+\numberedchapter{4}{Scope of Project and Proposed Methodology}\label{cha:design}
+\input{chapters/scope of the project}
+
+\numberedchapter{5}{Preliminary Results and Conclusion}
+\input{chapters/conclusion}
+
+% Bibliography section
+\unnumberedchapter{Bibliography}
+\input{chapters/bibliography}
+
+\end{document}

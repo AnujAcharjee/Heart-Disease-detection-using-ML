@@ -1,0 +1,69 @@
+\section{Scope and Exclusions}
+
+This study predicts binary angiographic coronary disease (\texttt{num = 0} absent vs.\ \texttt{num} $\in \{1, 2, 3, 4\}$ present) across the four processed UCI cohorts \cite{uci_heart} while preserving natural site prevalence in each test set. Training-time outlier removal, specialist-test ablation, deep learning architectures, and clinical deployment remain outside this scope so the balancing-versus-threshold comparison stays clean.
+
+\section{Dataset Audit and Common Predictors}
+
+Table~\ref{tab:cohort_audit} lists the audited counts for all four UCI cohorts (920 total rows, 0 cross-cohort duplicates, and 2 within-cohort duplicates: 1 in Hungary and 1 in VA Long Beach).
+
+\begin{table}[H]
+\centering
+\caption{Audited class distributions and training-fold parity counts across the four UCI cohorts.}
+\label{tab:cohort_audit}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Held-Out Cohort} & \textbf{Total Rows} & \textbf{Negative (0)} & \textbf{Positive (1--4)} & \textbf{Dev Pos / Neg} & \textbf{1:1 Synthetic Added} \\
+\midrule
+Cleveland     & 303 & 164 (54.1\%) & 139 (45.9\%) & 370 / 247 & 123 negative \\
+Hungary       & 294 & 188 (63.9\%) & 106 (36.1\%) & 403 / 223 & 180 negative \\
+Switzerland   & 123 &   8 (6.5\%)  & 115 (93.5\%) & 394 / 403 & 9 positive \\
+VA Long Beach & 200 &  51 (25.5\%) & 149 (74.5\%) & 360 / 360 & 0 (already 1:1) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Because \texttt{ca}, \texttt{thal}, and usable \texttt{chol} values are missing or zero-coded outside Cleveland, we keep 10 shared predictors: 4 continuous (\texttt{age}, \texttt{trestbps}, \texttt{thalach}, \texttt{oldpeak}) and 6 categorical or binary (\texttt{sex}, \texttt{cp}, \texttt{fbs}, \texttt{restecg}, \texttt{exang}, \texttt{slope}). Invalid \texttt{trestbps} $\le 0$ (1 row in VA) becomes missing, negative \texttt{oldpeak} (11 rows in Switzerland, 1 in VA) stays as ST shift, and no missingness-indicator flags are added so hospital identity cannot leak.
+
+\section{Leakage-Free Validation Design and Workflow}
+
+We hold out each cohort once in a Leave-One-Centre-Out (LOCO) loop (Figure~\ref{fig:loco_flow}). Inside the 3-centre development set, 5-fold cross-validation stratified by \texttt{(centre, outcome)} produces out-of-fold (OOF) probabilities. Imputation (median/most-frequent), optional 1:1 SMOTENC, one-hot encoding, scaling, and nested 3-fold logistic tuning ($C$ over 0.01, 0.1, 1.0, and 10.0 minimizing log loss) run strictly inside training folds. We then freeze the highest cutoff $\tau \in [0.01, 0.99]$ reaching pooled OOF sensitivity $\ge 0.85$ before testing on the fourth hospital.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, fill=blue!5, font=\small\linespread{1.05}\selectfont, inner sep=6pt},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[box] (raw) at (0, 0) {4 UCI Cohorts ($n = 920$, 10 Common Predictors)};
+
+\node[box] (test) at (-5.4, -1.7) {1 Held-Out Centre\\(Untouched Test Set)};
+\node[box] (dev)  at (2.4, -1.7)  {3 Development Centres};
+
+\node[box] (cv)    at (4.6, -3.7)  {5-Fold CV (Centre, Outcome)\\Train-Only Imputation + SMOTENC};
+\node[box, left=0.8cm of cv] (refit) {Refit Model on Full Dev Set\\(With / Without 1:1 SMOTENC)};
+
+\node[box, below=0.7cm of cv] (tau) {Freeze Highest Threshold $\tau$ with\\Pooled OOF Sensitivity $\ge 0.85$};
+
+\node[box, below=0.85cm of tau, xshift=-4.6cm, minimum width=14.0cm, fill=green!7] (eval) {Evaluate C1--C4 on Same Held-Out Patients:\\TP, FP, FN, TN, Wilson CIs, McNemar, AUROC, Brier};
+
+\draw[arrow] (raw.south) -- (test.north);
+\draw[arrow] (raw.south) -- (dev.north);
+\draw[arrow] (dev.south) -- (refit.north);
+\draw[arrow] (dev.south) -- (cv.north);
+\draw[arrow] (cv.south)  -- (tau.north);
+\draw[arrow] (test.south)  -- (test.south  |- eval.north);
+\draw[arrow] (refit.south) -- (refit.south |- eval.north);
+\draw[arrow] (tau.south)   -- (tau.south   |- eval.north);
+\end{tikzpicture}%
+}
+\caption{Leakage-free Leave-One-Centre-Out (LOCO) validation and threshold-tuning workflow.}
+\label{fig:loco_flow}
+\end{figure}
+
+\section{Models, Experimental Matrix, and Tools}
+
+We evaluate two CPU-friendly classifiers: L2-regularized Logistic Regression and a compact Soft-Voting Ensemble (Logistic Regression, Random Forest with 200 trees of depth 6, and Gradient Boosting with 100 estimators at learning rate 0.05). Each classifier runs under four conditions: \textbf{C1} (Unresampled + fixed 0.50), \textbf{C2} (Unresampled + tuned $\tau$), \textbf{C3} (1:1 SMOTENC + fixed 0.50), and \textbf{C4} (1:1 SMOTENC + tuned $\tau$). Code runs in Python 3.13 using \texttt{numpy}, \texttt{pandas}, \texttt{scikit-learn}, \texttt{imbalanced-learn}, \texttt{matplotlib}, and \texttt{scipy} on CPU.
+

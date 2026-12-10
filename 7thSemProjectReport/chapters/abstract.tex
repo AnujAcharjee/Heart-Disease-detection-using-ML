@@ -1,0 +1,9 @@
+\newpage
+    \begin{center}
+        \vspace*{0.05cm}
+        \Large
+        \textbf{Abstract}\\
+        \vspace{0.5cm}
+    \end{center}
+
+Uddin et al.\ reported that SMOTE increased voting-ensemble accuracy from 90.41\% to 98.63\% on a 73-patient Cleveland test set. Whether such gains transfer to another hospital remains uncertain, particularly when feature selection or outlier filtering is applied before partitioning. Here, we run a leakage-free Leave-One-Centre-Out (LOCO) evaluation across the four processed UCI Heart Disease cohorts (920 records: Cleveland 303, Hungary 294, Switzerland 123, and VA Long Beach 200). Using 10 shared clinical predictors (excluding \texttt{ca}, \texttt{thal}, and \texttt{chol} due to severe cross-site missingness), we cross unresampled training against 1:1 SMOTENC training, and a fixed 0.50 cutoff against a cutoff tuned for 0.85 development sensitivity for regularized logistic regression and a compact soft-voting ensemble. Compared with threshold tuning alone, 1:1 SMOTENC yielded identical overall accuracy in three cohorts and lower accuracy in Cleveland for both classifiers, with no statistically significant difference in paired patient errors (exact McNemar $p \ge 0.052$ across all eight comparisons). Sensitivity also fell to $76.5\%$--$77.4\%$ in Switzerland ($93.5\%$ positive) despite reaching $85\%$ during development. This prototype is an academic benchmark for cross-site generalization, not a clinical diagnostic system.

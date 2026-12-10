@@ -1,0 +1,23 @@
+{
+  "lockVersion": 1,
+  "skills": {
+    "humanizer": {
+      "version": "1.0.0",
+      "source": "local",
+      "path": "skills/humanizer/SKILL.md",
+      "dependencies": []
+    },
+    "literature-review": {
+      "version": "1.0.0",
+      "source": "local",
+      "path": "skills/literature-review/SKILL.md",
+      "dependencies": []
+    },
+    "research-gap": {
+      "version": "1.0.0",
+      "source": "local",
+      "path": "skills/research-gap/SKILL.md",
+      "dependencies": ["literature-review"]
+    }
+  }
+}

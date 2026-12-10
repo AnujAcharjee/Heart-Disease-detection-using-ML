@@ -1,0 +1,9 @@
+model,held_out_centre,baseline_tuned_threshold,smotenc_tuned_threshold,fn_baseline_tuned,fn_smotenc_tuned,fn_diff_smote_minus_base,fp_baseline_tuned,fp_smotenc_tuned,fp_diff_smote_minus_base,only_baseline_correct,only_smotenc_correct,mcnemar_exact_p
+logreg,cleveland,0.51,0.45,24,18,-6,50,62,12,14,8,0.28627872467041016
+logreg,hungarian,0.54,0.39,15,14,-1,47,41,-6,2,9,0.0654296875
+logreg,switzerland,0.41,0.42,25,26,1,3,3,0,1,0,1.0
+logreg,va,0.42,0.42,16,16,0,33,33,0,0,0,1.0
+voting,cleveland,0.55,0.46,27,19,-8,48,60,12,13,9,0.5234670639038086
+voting,hungarian,0.56,0.42,12,11,-1,46,46,0,4,5,1.0
+voting,switzerland,0.44,0.45,27,27,0,3,3,0,1,1,1.0
+voting,va,0.46,0.45,17,17,0,32,33,1,1,0,1.0

@@ -28,9 +28,22 @@ Ojeda et al. evaluated calibration with three external cohorts. Sweileh and Owda
 
 A follow-up search for “heart disease threshold moving SMOTE” and “UCI heart disease oversampling threshold-moving” found two closer precedents. Santos-Rodríguez et al. directly compared oversampling with threshold moving on 303 UCI heart-disease records using ten-fold cross-validation. RAVE-HD compared SMOTE with F1-tuned threshold moving using BRFSS-derived heart-disease survey data. The sources reviewed provide direct precedent for the comparison. The search did not identify a study combining training-only synthetic oversampling, thresholds tuned to the same sensitivity target on development data, and testing on each of the four held-out UCI centres with site-level probability calibration. That narrower scope remains a proposed empirical extension. [8, 13, 14]
 
+**Focused check, 10 December 2026.** Web and academic searches combined UCI, Cleveland, Hungary, Switzerland and Long Beach with “internal external validation”, “threshold moving”, “matched sensitivity”, “SMOTE” and “Brier”. Manik compared logistic regression and boosting with resting and exercise-augmented predictors on the same 920 records, testing each hospital in turn and reporting site-level Brier scores and calibration plots [15, §3 and Fig. 2]. Sweileh and Owda also published the per-centre confusion counts at 0.50 [8, Table 16]. Gedik assessed calibration with pooled nested cross-validation and cost-sensitive learning [16, §§2.5–2.6]. These studies establish precedent for nearly all the evaluation components. The targeted search found no publication testing the incremental value of categorical-aware oversampling against a baseline tuned to the same development sensitivity in this four-cohort design. This is an empirical replication and extension. The search did not exhaust subscription indexes, conference proceedings or citation chains.
+
 ## 6. Feasibility
 
 UCI lists four separate processed files for Cleveland, Hungary, Switzerland and VA Long Beach. Across the four cohorts, published work reports 920 records. The cohort can therefore be kept as a split identifier while excluding it from model inputs. A regularized logistic model and a small voting ensemble fit the project's CPU constraint. Before fixing predictors, audit coding, impossible values, duplicates, missingness and positive/negative counts by centre. Use original centre files to retain provenance. [6–8]
+
+The [audit](data-audit.md) and a recount of the original processed files show what balancing to parity would actually do on the final three-centre training set. Counts below retain all 920 rows. Counts within inner training folds can differ.
+
+| Held-out cohort | Development positive | Development negative | Synthetic records to reach parity |
+| --- | ---: | ---: | --- |
+| Cleveland | 370 | 247 | 123 negative |
+| Hungary | 403 | 223 | 180 negative |
+| Switzerland | 394 | 403 | 9 positive |
+| VA Long Beach | 360 | 360 | 0 |
+
+The experiment tests a policy of balancing whichever class is less frequent in training. Its strongest interventions generate disease-negative records. The balanced VA development set offers a check on the final fit when predictors, hyperparameters and random seeds are identical. Inner-fold resampling can still change the selected threshold or hyperparameters. Prespecify duplicate handling, the sampling rule, and how achieved development sensitivity is calculated and weighted across centres. Record the realized class counts in every fit.
 
 ## 7. Comparative evaluation matrix
 
@@ -48,7 +61,7 @@ Choose the first scope. It gives a direct test of the largest within-model gain 
 
 ## 9. Formal research gap statement
 
-The five reviewed papers report improvements from preprocessing and ensemble learning, but leave unresolved whether synthetic oversampling adds reproducible value over a threshold-adjusted baseline when a coronary disease classifier moves between centres. A controlled comparison on the same held-out patients can quantify the gain or loss in detection, the accompanying false positives, and the reliability of the probabilities. [1–5, 7–10]
+Existing studies have examined oversampling versus threshold adjustment and have measured prediction errors and calibration across the four UCI coronary disease cohorts. The publications identified leave open whether training-fold class balancing changes missed cases and false positives at an unseen centre when both models target the same development sensitivity, and how their probability accuracy and calibration compare on those patients. [7–10, 13–15]
 
 ## 10. Proposed research direction
 
@@ -88,5 +101,7 @@ The [five-paper literature review](../literature-reviews/heart-disease-machine-l
 - [10] Carriero et al. (2025), [imbalance corrections across machine-learning models](https://doi.org/10.1002/sim.10320).
 - [11] [Deep learning models for predicting heart disease risk using the UCI database](https://pmc.ncbi.nlm.nih.gov/articles/PMC12816779/), exclusion criteria and preprocessing.
 - [12] A. Bagale, [public four-hospital reanalysis with reduced predictors](https://github.com/anupbagale/Heart_disease_prediction/blob/main/docs/report.md), supplementary non-peer-reviewed evidence.
-- [13] R. Santos-Rodríguez et al. (2009), *Cost-sensitive learning based on Bregman divergences*, [journal article](https://doi.org/10.1007/s10994-009-5132-8) and [full text, §5.2](https://pdfs.semanticscholar.org/52d2/f828b5130bb9eb9cf81e10e592fb863a5329.pdf#page=13).
+- [13] R. Santos-Rodríguez et al. (2009), *Cost-sensitive learning based on Bregman divergences*, [journal article, §5 and Tables 1–3](https://link.springer.com/content/pdf/10.1007/s10994-009-5132-8.pdf#page=12).
 - [14] *RAVE-HD: A Novel Sequential Deep Learning Approach for Heart Disease Risk Prediction in e-Healthcare* (2025), [dataset and imbalance-method comparison, Table 5](https://www.mdpi.com/2075-4418/15/22/2866).
+- [15] M. M. T. G. Manik (2023), [Cross Hospital Validation of Machine Learning for Angiographic Coronary Artery Disease](https://doi.org/10.58812/esiscs.v1i01.1323).
+- [16] N. Gedik (2026), [Leakage-free evaluation of heart disease prediction models under nested cross-validation](https://doi.org/10.1038/s41598-026-56565-8).

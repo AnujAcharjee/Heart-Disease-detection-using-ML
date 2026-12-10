@@ -1,0 +1,17 @@
+model,held_out_centre,use_smotenc,n_train_neg_before,n_train_pos_before,n_train_neg_after,n_train_pos_after,chosen_c,oof_sens_at_050,tuned_threshold,oof_sens_at_tuned
+logreg,cleveland,False,247,370,247,370,1.0,0.8486,0.49,0.8541
+logreg,cleveland,True,247,370,370,370,0.1,0.8054,0.41,0.8595
+logreg,hungarian,False,223,403,223,403,1.0,0.8759,0.55,0.8536
+logreg,hungarian,True,223,403,403,403,0.1,0.7767,0.4,0.8561
+logreg,switzerland,False,403,394,403,394,1.0,0.797,0.42,0.8553
+logreg,switzerland,True,403,394,403,403,1.0,0.7995,0.43,0.8528
+logreg,va,False,360,360,360,360,1.0,0.8056,0.42,0.8528
+logreg,va,True,360,360,360,360,1.0,0.8056,0.42,0.8528
+voting,cleveland,False,247,370,247,370,,0.8784,0.52,0.8568
+voting,cleveland,True,247,370,370,370,,0.8108,0.45,0.8514
+voting,hungarian,False,223,403,223,403,,0.8933,0.57,0.8536
+voting,hungarian,True,223,403,403,403,,0.804,0.44,0.8511
+voting,switzerland,False,403,394,403,394,,0.8046,0.44,0.8604
+voting,switzerland,True,403,394,403,403,,0.8173,0.45,0.8579
+voting,va,False,360,360,360,360,,0.8139,0.44,0.8583
+voting,va,True,360,360,360,360,,0.8167,0.44,0.8528
